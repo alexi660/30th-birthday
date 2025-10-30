@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Birthday Trip Fund</title>
+  <meta name="description" content="Friends & family donation page for a birthday trip. Pay by card (Stripe), PayPal, or Venmo." />
+  <meta property="og:title" content="Birthday Trip Fund" />
+  <meta property="og:description" content="Chip in for the trip — fast & secure with your favorite method." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://images.unsplash.com/photo-1500835556837-99ac94a94552?q=80&w=1600&auto=format&fit=crop" />
+  <meta name="theme-color" content="#111827" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#0b0e14; --card:#111827; --muted:#6b7280; --text:#f9fafb; --brand:#22c55e; --accent:#38bdf8; --ring:#94a3b8;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--text);line-height:1.5}
+    a{color:inherit}
+    .container{max-width:960px;margin:0 auto;padding:24px}
+    header.hero{position:relative;border-radius:20px;overflow:hidden;background:#0c1322}
+    header .media{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1500835556837-99ac94a94552?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat;filter:brightness(0.6)}
+    header .content{position:relative;padding:56px 24px 72px;display:grid;gap:12px}
+    .badge{display:inline-flex;align-items:center;gap:8px;padding:6px 10px;border:1px solid #ffffff22;border-radius:999px;font-size:12px;color:#e5e7eb;background:#00000033;backdrop-filter:blur(6px)}
+    h1{margin:0;font-size:clamp(28px,6vw,44px);font-weight:700}
+    .sub{color:#d1d5db;max-width:46ch}
+    .goal{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+    .progress{position:relative;height:10px;background:#1f2937;border-radius:999px;overflow:hidden}
+    .progress>span{position:absolute;height:100%;background:linear-gradient(90deg,var(--accent),var(--brand));}
+
+    main{display:grid;grid-template-columns:1fr;gap:24px;margin-top:-40px}
+    @media (min-width:900px){
+      main{grid-template-columns:1.2fr 0.8fr}
+    }
+
+    .card{background:var(--card);border:1px solid #ffffff12;border-radius:16px;padding:22px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:0 0 10px;font-size:20px}
+    .muted{color:var(--muted)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}
+    .pill{padding:10px 12px;background:#0f172a;border:1px solid #ffffff12;border-radius:999px;color:#e5e7eb;cursor:pointer}
+    .pill[aria-pressed="true"]{outline:2px solid var(--ring);}
+
+    .amount-input{display:flex;align-items:center;gap:10px;margin-top:10px}
+    .amount-input input{flex:1;min-width:140px;padding:12px 14px;border-radius:12px;border:1px solid #ffffff1a;background:#0b1020;color:#f8fafc;font-size:16px}
+    .amount-input input:focus{outline:2px solid var(--ring);outline-offset:2px}
+
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;padding:12px 14px;border:1px solid #ffffff1a;border-radius:12px;background:#0f172a;color:#e5e7eb;font-weight:600;cursor:pointer;text-decoration:none}
+    .btn:hover{transform:translateY(-1px)}
+    .btn.primary{background:linear-gradient(135deg,var(--brand),#16a34a);color:#06210f}
+    .btn.icon{min-width:46%}
+    .grid{display:grid;gap:12px}
+    .grid.cols-2{grid-template-columns:1fr 1fr}
+
+    figure{margin:0}
+    .gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .gallery img{width:100%;height:100%;object-fit:cover;border-radius:10px;border:1px solid #ffffff12}
+
+    footer{opacity:.8;font-size:13px;text-align:center;margin:24px 0}
+    .small{font-size:12px}
+    .divider{height:1px;background:#ffffff10;margin:12px 0}
+  </style>
+</head>
+<body>
+  <header class="hero container" role="banner" aria-label="Trip hero">
+    <div class="media" aria-hidden="true"></div>
+    <div class="content">
+      <span class="badge" aria-label="campaign type">🎉 Birthday Trip Fund</span>
+      <h1>Help Celebrate Lexi — Costa Rica 2026</h1>
+      <p class="sub">Friends & family, thank you for helping make this birthday trip happen! Contribute using card (Stripe), PayPal, or Venmo — whatever’s easiest.</p>
+      <div class="goal" aria-live="polite">
+        <div style="flex:1;min-width:220px">
+          <div class="progress" aria-label="Progress toward goal" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40"><span style="width:40%"></span></div>
+          <div class="muted small" style="margin-top:6px">Raised <strong id="raisedText">$800</strong> of <strong id="goalText">$2,000</strong></div>
+        </div>
+        <a id="shareBtn" class="btn" href="#">🔗 Share</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container" role="main">
+    <section class="card" aria-labelledby="donateHeading">
+      <h2 id="donateHeading">Chip In</h2>
+      <p class="muted">Choose a suggested amount or enter your own. Payments route to your preferred method. No fundraiser platform fees here — your gift goes straight to Lexi.</p>
+
+      <div class="row" role="group" aria-label="Suggested amounts">
+        <button class="pill" data-amt="25" aria-pressed="false">$25</button>
+        <button class="pill" data-amt="50" aria-pressed="false">$50</button>
+        <button class="pill" data-amt="100" aria-pressed="false">$100</button>
+        <button class="pill" data-amt="250" aria-pressed="false">$250</button>
+      </div>
+
+      <div class="amount-input">
+        <label for="amount" class="muted" style="min-width:70px">Amount</label>
+        <input id="amount" inputmode="decimal" pattern="[0-9]*" placeholder="e.g., 75" aria-describedby="amtHelp" />
+        <button id="maxBtn" class="btn" type="button" title="Fill with suggested max">Max</button>
+      </div>
+      <div id="amtHelp" class="small muted" style="margin-top:6px">Edit any time before you pay.</div>
+
+      <div class="divider"></div>
+
+      <div class="grid cols-2" aria-label="Payment methods">
+        <a id="stripeBtn" class="btn primary icon" href="#">💳 Pay by Card (Stripe)</a>
+        <a id="paypalBtn" class="btn icon" href="#">🅿️ PayPal</a>
+        <a id="venmoBtn" class="btn icon" href="#">📱 Venmo</a>
+        <a id="zelleBtn" class="btn icon" href="#">🏦 Zelle / Bank</a>
+      </div>
+
+      <p class="small muted" style="margin-top:10px">
+        ⚠️ Heads‑up: Some payment methods may add their own processing fees (e.g., credit cards). Bank/PayPal balance/standard Venmo are usually free.
+      </p>
+    </section>
+
+    <aside class="card" aria-labelledby="planHeading">
+      <h2 id="planHeading">Trip Plan (Short & Sweet)</h2>
+      <ul class="muted">
+        <li><strong>When:</strong> Oct 12–17, 2026</li>
+        <li><strong>Where:</strong> Playa Hermosa, Costa Rica</li>
+        <li><strong>Vibe:</strong> Beach time, zip‑line, sunset sail, group dinner</li>
+      </ul>
+      <figure class="gallery" aria-label="Photos">
+        <img alt="Beach" src="https://images.unsplash.com/photo-1500375592092-40eb2168fd21?q=80&w=800&auto=format&fit=crop" />
+        <img alt="Forest" src="https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?q=80&w=800&auto=format&fit=crop" />
+        <img alt="Boat at sunset" src="https://images.unsplash.com/photo-1507525428034-b723cf961d3e?q=80&w=800&auto=format&fit=crop" />
+      </figure>
+    </aside>
+  </main>
+
+  <section class="container card" aria-labelledby="faqHeading" style="margin-top:12px">
+    <h2 id="faqHeading">FAQ</h2>
+    <details>
+      <summary>How are funds used?</summary>
+      <p class="muted">Flights, hotel, and one or two shared activities. Any extra will go toward a group dinner or kept for future travel. Transparent recap will be shared post‑trip.</p>
+    </details>
+    <details>
+      <summary>Are my contributions tax‑deductible?</summary>
+      <p class="muted">No — this is a personal gift, not a charity donation.</p>
+    </details>
+    <details>
+      <summary>Can I stay anonymous?</summary>
+      <p class="muted">Sure — just leave your name off the payment note or DM how you’d like to be recognized.</p>
+    </details>
+  </section>
+
+  <footer class="container">
+    <p class="muted small">Made with ❤️ for friends & family. This page runs on GitHub Pages — no platform fees. Replace links with your own under <code>// 🔧 CONFIG</code> in the script below.</p>
+  </footer>
+
+<script>
+  // 🔧 CONFIG ——— Replace these placeholders with your real links/usernames
+  const CONFIG = {
+    goalCents: 200000, // $2,000 goal for the progress display (manual)
+    raisedCents: 80000, // $800 raised so far (manual; edit as you wish)
+    stripePaymentLink: 'https://buy.stripe.com/test_XXXXXXXX', // Stripe Payment Link URL
+    paypalUsername: 'YOUR_PAYPALME_USERNAME', // PayPal.Me username only (no @, no url)
+    venmoUsername: 'YOUR_VENMO_USERNAME',     // Venmo username without @
+    zelleNote: 'Use your banking app → Zelle → send to email@example.com', // or phone number
+  };
+
+  // ——— Helpers
+  const $ = (sel)=>document.querySelector(sel);
+  const formatUSD = (num)=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(num);
+
+  // Progress display (manual)
+  $('#goalText').textContent = formatUSD(CONFIG.goalCents/100);
+  $('#raisedText').textContent = formatUSD(CONFIG.raisedCents/100);
+  const pct = Math.max(0, Math.min(100, Math.round((CONFIG.raisedCents/CONFIG.goalCents)*100)));
+  document.querySelector('.progress').setAttribute('aria-valuenow', pct);
+  document.querySelector('.progress > span').style.width = pct + '%';
+
+  // Suggested amount buttons
+  const pills = document.querySelectorAll('.pill');
+  pills.forEach(b=>b.addEventListener('click',()=>{
+    pills.forEach(p=>p.setAttribute('aria-pressed','false'));
+    b.setAttribute('aria-pressed','true');
+    $('#amount').value = b.dataset.amt;
+  }));
+
+  // Max button (fills the highest suggestion)
+  $('#maxBtn').addEventListener('click',()=>{
+    const amts = [...pills].map(p=>Number(p.dataset.amt));
+    $('#amount').value = Math.max(...amts);
+  });
+
+  // Build method URLs with amount when possible
+  function getAmount(){
+    const val = parseFloat(($('#amount').value||'').replace(/[^0-9.]/g,''));
+    if(isNaN(val) || val <= 0) return null;
+    return Math.round(val*100)/100; // 2 decimals
+  }
+
+  function warnAmount(){
+    const a = getAmount();
+    if(a===null){
+      alert('Please enter a valid amount (e.g., 50).');
+      return false;
+    }
+    return true;
+  }
+
+  // Stripe Payment Link (supports any card, Apple Pay, Google Pay if enabled)
+  $('#stripeBtn').addEventListener('click',(e)=>{
+    const a = getAmount();
+    if(!warnAmount()) { e.preventDefault(); return; }
+    // NOTE: Stripe Payment Links can have preset pricing; if you need a dynamic amount,
+    // create a variable-price Payment Link in the Stripe dashboard and this will work.
+    e.currentTarget.href = CONFIG.stripePaymentLink + (CONFIG.stripePaymentLink.includes('?') ? '&' : '?') + 'prefilled_amount=' + encodeURIComponent(a);
+  });
+
+  // PayPal.Me supports adding amount via querystring
+  $('#paypalBtn').addEventListener('click',(e)=>{
+    const a = getAmount();
+    if(!warnAmount()) { e.preventDefault(); return; }
+    const url = `https://www.paypal.me/${CONFIG.paypalUsername}/${a}`;
+    e.currentTarget.href = url;
+  });
+
+  // Venmo web deep link (mobile app opens if installed)
+  $('#venmoBtn').addEventListener('click',(e)=>{
+    const a = getAmount();
+    if(!warnAmount()) { e.preventDefault(); return; }
+    // Web form: amount + note
+    const url = `https://venmo.com/${CONFIG.venmoUsername}?txn=pay&amount=${encodeURIComponent(a)}&note=${encodeURIComponent('Birthday Trip Contribution')}`;
+    e.currentTarget.href = url;
+  });
+
+  // Zelle — cannot deep link universally; show instructions
+  $('#zelleBtn').addEventListener('click',(e)=>{
+    e.preventDefault();
+    alert(CONFIG.zelleNote + '\n\nSuggested amount: ' + (getAmount()? formatUSD(getAmount()) : '$—'));
+  });
+
+  // Share button (Web Share API fallback to clipboard)
+  $('#shareBtn').addEventListener('click', async (e)=>{
+    e.preventDefault();
+    const data = {title: document.title, text: 'Chip in for the trip!', url: location.href};
+    try{
+      if(navigator.share){ await navigator.share(data); }
+      else if(navigator.clipboard){ await navigator.clipboard.writeText(location.href); alert('Link copied to clipboard!'); }
+      else{ prompt('Copy this link:', location.href); }
+    }catch(err){ console.warn(err); }
+  });
+
+  // Basic focus styles for keyboard users
+  document.addEventListener('keydown', (e)=>{
+    if(e.key==='Tab'){ document.documentElement.classList.add('show-focus'); }
+  });
+</script>
+</body>
+</html>
